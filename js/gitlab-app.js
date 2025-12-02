@@ -265,7 +265,10 @@ function populateGroupFilter() {
     
     GitLabDOM.groupFilter.innerHTML = '<option value="all">All Groups</option>';
     Array.from(groups).sort().forEach(group => {
-        GitLabDOM.groupFilter.innerHTML += `<option value="${group}">${group}</option>`;
+        const option = document.createElement('option');
+        option.value = group;
+        option.textContent = group;
+        GitLabDOM.groupFilter.appendChild(option);
     });
 }
 

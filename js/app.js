@@ -389,7 +389,10 @@ function populateOrgFilter() {
     
     DOM.orgFilter.innerHTML = '<option value="all">All Organizations</option>';
     Array.from(orgs).sort().forEach(org => {
-        DOM.orgFilter.innerHTML += `<option value="${org}">${org}</option>`;
+        const option = document.createElement('option');
+        option.value = org;
+        option.textContent = org;
+        DOM.orgFilter.appendChild(option);
     });
 }
 
@@ -402,7 +405,10 @@ function populateAssignees() {
     
     assignSelect.innerHTML = '<option value="">Select assignee...</option>';
     AppState.data.members.forEach(member => {
-        assignSelect.innerHTML += `<option value="${member.login}">${member.login}</option>`;
+        const option = document.createElement('option');
+        option.value = member.login;
+        option.textContent = member.login;
+        assignSelect.appendChild(option);
     });
 }
 
@@ -1041,7 +1047,10 @@ function populateAllAssigneeDropdowns() {
         if (dropdown) {
             dropdown.innerHTML = '<option value="">Select assignee...</option>';
             members.forEach(member => {
-                dropdown.innerHTML += `<option value="${member.login}">${member.login}</option>`;
+                const option = document.createElement('option');
+                option.value = member.login;
+                option.textContent = member.login;
+                dropdown.appendChild(option);
             });
         }
     });
@@ -1998,10 +2007,17 @@ function addToActionLog(message) {
     
     const entry = document.createElement('div');
     entry.className = 'log-entry';
-    entry.innerHTML = `
-        <span class="log-message">${message}</span>
-        <span class="log-time">${new Date().toLocaleTimeString()}</span>
-    `;
+    
+    const messageSpan = document.createElement('span');
+    messageSpan.className = 'log-message';
+    messageSpan.textContent = message;
+    
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'log-time';
+    timeSpan.textContent = new Date().toLocaleTimeString();
+    
+    entry.appendChild(messageSpan);
+    entry.appendChild(timeSpan);
     
     log.insertBefore(entry, log.firstChild);
     
