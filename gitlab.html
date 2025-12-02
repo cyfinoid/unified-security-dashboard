@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyfinoid | GitLab Security Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sen:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/gitlab-styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" 
+            integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" 
+            crossorigin="anonymous"></script>
+</head>
+<body class="gitlab-theme">
+    <!-- Experimental Warning Banner -->
+    <div class="experimental-warning">
+        <div class="warning-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="warning-icon">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span><strong>Experimental Code:</strong> This software is experimental and provided as-is. Use at your own risk. Features may change or be removed without notice.</span>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner-ring gitlab-spinner"></div>
+            <p class="loading-text">Fetching GitLab data...</p>
+        </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon gitlab-logo">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- GitLab-inspired tanuki shape -->
+                        <path d="M50 85L20 55L30 25L40 55L50 35L60 55L70 25L80 55L50 85Z" 
+                              stroke="#fc6d26" stroke-width="3" fill="none"/>
+                        <path d="M35 40L50 15L65 40" stroke="#e24329" stroke-width="2" fill="none"/>
+                        <circle cx="50" cy="50" r="8" fill="#fca326"/>
+                    </svg>
+                </div>
+                <h1 class="logo-text gitlab-text">CYFINOID</h1>
+                <p class="logo-tagline">GitLab Security Dashboard</p>
+            </div>
+            
+            <form id="auth-form" class="auth-form">
+                <div class="form-group">
+                    <label for="gitlab-token">GitLab Personal Access Token</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="gitlab-token" placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" required>
+                        <button type="button" class="toggle-visibility" onclick="toggleTokenVisibility()">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <small class="form-hint">Requires: api, read_api, read_user scopes</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gitlab-host">GitLab Instance URL</label>
+                    <input type="url" id="gitlab-host" placeholder="https://gitlab.com" value="https://gitlab.com">
+                    <small class="form-hint">Change for self-hosted GitLab instances</small>
+                </div>
+                
+                <button type="submit" class="btn-primary gitlab-btn">
+                    <span>Connect to GitLab</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>🔒 Your token is kept in memory only for this session.<br>
+                It is never stored and will be cleared when you close or refresh the page.</p>
+            </div>
+
+            <div class="platform-switcher">
+                <a href="github.html" class="platform-link">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                    Switch to GitHub Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div class="auth-decoration gitlab-decoration">
+            <div class="grid-pattern"></div>
+            <div class="floating-shapes">
+                <div class="shape shape-1 gitlab-shape"></div>
+                <div class="shape shape-2 gitlab-shape"></div>
+                <div class="shape shape-3 gitlab-shape"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar gitlab-sidebar">
+            <div class="sidebar-header">
+                <div class="logo-small gitlab-logo-small">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 85L20 55L30 25L40 55L50 35L60 55L70 25L80 55L50 85Z" 
+                              stroke="#fc6d26" stroke-width="3" fill="none"/>
+                        <circle cx="50" cy="50" r="6" fill="#fca326"/>
+                    </svg>
+                </div>
+                <span class="logo-name gitlab-name">CYFINOID</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-view="vulnerabilities">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span>Vulnerabilities</span>
+                </a>
+                <a href="#" class="nav-item" data-view="dependency">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                        <polyline points="3.27,6.96 12,12.01 20.73,6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                    <span>Dependencies</span>
+                </a>
+                <a href="#" class="nav-item" data-view="sast">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16,18 22,12 16,6"/>
+                        <polyline points="8,6 2,12 8,18"/>
+                    </svg>
+                    <span>SAST</span>
+                </a>
+                <a href="#" class="nav-item" data-view="secrets">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                    <span>Secret Detection</span>
+                </a>
+                <a href="#" class="nav-item" data-view="issues">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span>Issues</span>
+                </a>
+                <a href="#" class="nav-item" data-view="merge-requests">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="18" r="3"/>
+                        <circle cx="6" cy="6" r="3"/>
+                        <path d="M6 21V9a9 9 0 009 9"/>
+                    </svg>
+                    <span>Merge Requests</span>
+                </a>
+                <a href="#" class="nav-item" data-view="pipelines">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="6" y1="3" x2="6" y2="15"/>
+                        <circle cx="18" cy="6" r="3"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <path d="M18 9a9 9 0 01-9 9"/>
+                    </svg>
+                    <span>Pipelines</span>
+                </a>
+                <a href="#" class="nav-item" data-view="pareto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"/>
+                        <line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/>
+                        <path d="M2 20h20"/>
+                    </svg>
+                    <span>Pareto Analysis</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="refresh-data" class="btn-icon" title="Refresh Data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23,4 23,10 17,10"/>
+                        <polyline points="1,20 1,14 7,14"/>
+                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                    </svg>
+                </button>
+                <button id="logout-btn" class="btn-icon" title="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16,17 21,12 16,7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header gitlab-header">
+                <div class="header-left">
+                    <h1 id="page-title">Security Overview</h1>
+                    <div class="org-selector">
+                        <label for="group-filter">Group:</label>
+                        <select id="group-filter">
+                            <option value="all">All Groups</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="rate-limit-indicator" id="rate-limit-indicator" title="GitLab API Rate Limit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12,6 12,12 16,14"/>
+                        </svg>
+                        <span class="rate-limit-text">
+                            <span id="rate-limit-remaining">--</span>/<span id="rate-limit-total">--</span>
+                        </span>
+                        <div class="rate-limit-bar">
+                            <div class="rate-limit-fill" id="rate-limit-fill"></div>
+                        </div>
+                    </div>
+                    <div class="last-updated">
+                        <span>Last updated:</span>
+                        <span id="last-updated-time">--</span>
+                    </div>
+                    <div class="user-info">
+                        <img id="user-avatar" src="" alt="User Avatar" class="user-avatar">
+                        <span id="user-name">--</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview View -->
+            <section id="view-overview" class="view-section active">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-critical">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-critical">0</span>
+                            <span class="stat-label">Critical</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-high">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-high">0</span>
+                            <span class="stat-label">High</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-medium">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 16v-4"/>
+                                <path d="M12 8h.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-medium">0</span>
+                            <span class="stat-label">Medium</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-low">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 12h8"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-low">0</span>
+                            <span class="stat-label">Low</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GitLab-specific stats -->
+                <div class="gitlab-stats-row">
+                    <div class="gitlab-stat-card">
+                        <div class="gitlab-stat-icon projects">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+                            </svg>
+                        </div>
+                        <div class="gitlab-stat-content">
+                            <span class="gitlab-stat-value" id="stat-projects">0</span>
+                            <span class="gitlab-stat-label">Projects</span>
+                        </div>
+                    </div>
+                    <div class="gitlab-stat-card">
+                        <div class="gitlab-stat-icon pipelines">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12,6 12,12 16,14"/>
+                            </svg>
+                        </div>
+                        <div class="gitlab-stat-content">
+                            <span class="gitlab-stat-value" id="stat-pipelines">0</span>
+                            <span class="gitlab-stat-label">Recent Pipelines</span>
+                        </div>
+                    </div>
+                    <div class="gitlab-stat-card">
+                        <div class="gitlab-stat-icon merge-requests">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="18" r="3"/>
+                                <circle cx="6" cy="6" r="3"/>
+                                <path d="M6 21V9a9 9 0 009 9"/>
+                            </svg>
+                        </div>
+                        <div class="gitlab-stat-content">
+                            <span class="gitlab-stat-value" id="stat-mrs">0</span>
+                            <span class="gitlab-stat-label">Open MRs</span>
+                        </div>
+                    </div>
+                    <div class="gitlab-stat-card">
+                        <div class="gitlab-stat-icon issues">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                        <div class="gitlab-stat-content">
+                            <span class="gitlab-stat-value" id="stat-issues">0</span>
+                            <span class="gitlab-stat-label">Open Issues</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Vulnerabilities by Type</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-by-type"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Severity Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-severity"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card chart-wide">
+                        <h3 class="chart-title">Vulnerabilities by Project</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-by-project"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Critical Vulnerabilities -->
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Recent Critical & High Vulnerabilities</h3>
+                        <span class="badge" id="critical-high-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="recent-vulns-table">
+                            <thead>
+                                <tr>
+                                    <th>Severity</th>
+                                    <th>Type</th>
+                                    <th>Project</th>
+                                    <th>Title</th>
+                                    <th>Scanner</th>
+                                    <th>Detected</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-vulns-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Vulnerabilities View -->
+            <section id="view-vulnerabilities" class="view-section">
+                <div class="view-header">
+                    <h2>Security Vulnerabilities</h2>
+                    <div class="view-actions">
+                        <select id="vuln-severity-filter" class="filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <select id="vuln-state-filter" class="filter-select">
+                            <option value="detected">Detected</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="dismissed">Dismissed</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="all">All States</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="info-banner gitlab-info">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <span>Vulnerability data requires GitLab Ultimate. If you don't see data, your instance may not have security scanning enabled.</span>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>All Vulnerabilities</h3>
+                        <span class="badge" id="vuln-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="vulns-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-vulns"></th>
+                                    <th>Severity</th>
+                                    <th>Project</th>
+                                    <th>Title</th>
+                                    <th>Scanner</th>
+                                    <th>State</th>
+                                    <th>Detected</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vulns-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dependency Scanning View -->
+            <section id="view-dependency" class="view-section">
+                <div class="view-header">
+                    <h2>Dependency Scanning</h2>
+                    <div class="view-actions">
+                        <select id="dep-severity-filter" class="filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Top Vulnerable Packages</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-dep-packages"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Package Manager Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-dep-managers"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Dependency Vulnerabilities</h3>
+                        <span class="badge" id="dep-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="dep-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-deps"></th>
+                                    <th>Severity</th>
+                                    <th>Project</th>
+                                    <th>Package</th>
+                                    <th>Vulnerability</th>
+                                    <th>State</th>
+                                    <th>Detected</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dep-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SAST View -->
+            <section id="view-sast" class="view-section">
+                <div class="view-header">
+                    <h2>Static Application Security Testing (SAST)</h2>
+                    <div class="view-actions">
+                        <select id="sast-severity-filter" class="filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">SAST Finding Types</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-sast-types"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Findings by Language</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-sast-languages"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>SAST Findings</h3>
+                        <span class="badge" id="sast-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="sast-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-sast"></th>
+                                    <th>Severity</th>
+                                    <th>Project</th>
+                                    <th>Finding</th>
+                                    <th>File</th>
+                                    <th>State</th>
+                                    <th>Detected</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sast-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Secret Detection View -->
+            <section id="view-secrets" class="view-section">
+                <div class="view-header">
+                    <h2>Secret Detection</h2>
+                    <div class="view-actions">
+                        <select id="secret-state-filter" class="filter-select">
+                            <option value="detected">Detected</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="all">All States</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Secret Types</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-secret-types"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Resolution Status</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-secret-status"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Detected Secrets</h3>
+                        <span class="badge" id="secrets-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="secrets-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-secrets"></th>
+                                    <th>Type</th>
+                                    <th>Project</th>
+                                    <th>Description</th>
+                                    <th>File</th>
+                                    <th>State</th>
+                                    <th>Detected</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="secrets-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Issues View -->
+            <section id="view-issues" class="view-section">
+                <div class="view-header">
+                    <h2>Issues</h2>
+                    <div class="view-actions">
+                        <select id="issues-state-filter" class="filter-select">
+                            <option value="opened">Open</option>
+                            <option value="closed">Closed</option>
+                            <option value="all">All</option>
+                        </select>
+                        <select id="issues-label-filter" class="filter-select">
+                            <option value="all">All Labels</option>
+                            <option value="security">Security</option>
+                            <option value="bug">Bug</option>
+                            <option value="vulnerability">Vulnerability</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>GitLab Issues</h3>
+                        <span class="badge" id="issues-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="issues-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-issues"></th>
+                                    <th>State</th>
+                                    <th>Project</th>
+                                    <th>Title</th>
+                                    <th>Labels</th>
+                                    <th>Assignees</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issues-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Merge Requests View -->
+            <section id="view-merge-requests" class="view-section">
+                <div class="view-header">
+                    <h2>Merge Requests</h2>
+                    <div class="view-actions">
+                        <select id="mrs-state-filter" class="filter-select">
+                            <option value="opened">Open</option>
+                            <option value="merged">Merged</option>
+                            <option value="closed">Closed</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Merge Requests</h3>
+                        <span class="badge" id="mrs-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="mrs-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-mrs"></th>
+                                    <th>State</th>
+                                    <th>Project</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Reviewers</th>
+                                    <th>Pipeline</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mrs-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pipelines View -->
+            <section id="view-pipelines" class="view-section">
+                <div class="view-header">
+                    <h2>CI/CD Pipelines</h2>
+                    <div class="view-actions">
+                        <select id="pipeline-status-filter" class="filter-select">
+                            <option value="all">All Statuses</option>
+                            <option value="running">Running</option>
+                            <option value="success">Success</option>
+                            <option value="failed">Failed</option>
+                            <option value="canceled">Canceled</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Pipeline Status Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-pipeline-status"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Security Jobs Status</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-security-jobs"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Recent Pipelines</h3>
+                        <span class="badge" id="pipelines-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="pipelines-table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Project</th>
+                                    <th>Branch/Ref</th>
+                                    <th>Commit</th>
+                                    <th>Security Jobs</th>
+                                    <th>Duration</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pipelines-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pareto Analysis View -->
+            <section id="view-pareto" class="view-section">
+                <div class="view-header">
+                    <h2>80/20 Pareto Analysis</h2>
+                    <p class="view-description">Identify the 20% of sources causing 80% of security issues</p>
+                </div>
+                
+                <div class="pareto-cards">
+                    <div class="pareto-card">
+                        <h3>Top Projects by Vulnerabilities</h3>
+                        <p class="pareto-insight" id="pareto-projects-insight">--</p>
+                        <div class="chart-container pareto-chart">
+                            <canvas id="chart-pareto-projects"></canvas>
+                        </div>
+                        <div class="pareto-list" id="pareto-projects-list">
+                        </div>
+                    </div>
+                    
+                    <div class="pareto-card">
+                        <h3>Top Vulnerable Dependencies</h3>
+                        <p class="pareto-insight" id="pareto-deps-insight">--</p>
+                        <div class="chart-container pareto-chart">
+                            <canvas id="chart-pareto-deps"></canvas>
+                        </div>
+                        <div class="pareto-list" id="pareto-deps-list">
+                        </div>
+                    </div>
+                    
+                    <div class="pareto-card">
+                        <h3>Most Common Vulnerability Types</h3>
+                        <p class="pareto-insight" id="pareto-types-insight">--</p>
+                        <div class="chart-container pareto-chart">
+                            <canvas id="chart-pareto-types"></canvas>
+                        </div>
+                        <div class="pareto-list" id="pareto-types-list">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Export Actions Section (appears on all views) -->
+            <div class="export-bar" id="export-bar">
+                <div class="export-actions">
+                    <button class="btn-export" onclick="exportReport('csv')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export CSV
+                    </button>
+                    <button class="btn-export" onclick="exportReport('json')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                            <polyline points="7,10 12,15 17,10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Export JSON
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Permission Error Modal -->
+    <div id="permission-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon warning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <h2>Insufficient Token Permissions</h2>
+                <p class="modal-subtitle">Your GitLab token is missing required permissions.</p>
+            </div>
+            
+            <div class="modal-body">
+                <div class="permission-status" id="permission-status">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <div class="token-guide">
+                    <h3>How to Create a Token with Correct Permissions</h3>
+                    <ol class="guide-steps">
+                        <li>
+                            <span class="step-number">1</span>
+                            <div class="step-content">
+                                <strong>Go to GitLab Settings</strong>
+                                <p>Navigate to User Settings → Access Tokens</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-number">2</span>
+                            <div class="step-content">
+                                <strong>Create Personal Access Token</strong>
+                                <p>Click "Add new token"</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-number">3</span>
+                            <div class="step-content">
+                                <strong>Select Required Scopes</strong>
+                                <div class="required-scopes">
+                                    <div class="scope-item required">
+                                        <span class="scope-checkbox">☑</span>
+                                        <div class="scope-info">
+                                            <code>api</code>
+                                            <span class="scope-desc">Full API access</span>
+                                        </div>
+                                        <span class="scope-badge required">Required</span>
+                                    </div>
+                                    <div class="scope-item required">
+                                        <span class="scope-checkbox">☑</span>
+                                        <div class="scope-info">
+                                            <code>read_api</code>
+                                            <span class="scope-desc">Read API (alternative)</span>
+                                        </div>
+                                        <span class="scope-badge optional">Alternative</span>
+                                    </div>
+                                    <div class="scope-item optional">
+                                        <span class="scope-checkbox">☑</span>
+                                        <div class="scope-info">
+                                            <code>read_user</code>
+                                            <span class="scope-desc">Read user information</span>
+                                        </div>
+                                        <span class="scope-badge optional">Recommended</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-number">4</span>
+                            <div class="step-content">
+                                <strong>Create & Copy Token</strong>
+                                <p>Click "Create personal access token" and copy immediately</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <a href="#" id="create-token-link" target="_blank" class="btn-primary gitlab-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
+                        <polyline points="15,3 21,3 21,9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                    <span>Create New Token on GitLab</span>
+                </a>
+                <button id="retry-auth-btn" class="btn-secondary">
+                    <span>I Have a New Token</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/charts.js"></script>
+    <script src="js/gitlab-api.js"></script>
+    <script src="js/gitlab-app.js"></script>
+</body>
+</html>
+

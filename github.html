@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyfinoid | Unified Security Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sen:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" 
+            integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" 
+            crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Experimental Warning Banner -->
+    <div class="experimental-warning">
+        <div class="warning-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="warning-icon">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span><strong>Experimental Code:</strong> This software is experimental and provided as-is. Use at your own risk. Features may change or be removed without notice.</span>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <p class="loading-text">Fetching security data...</p>
+        </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="45" stroke="#50c878" stroke-width="3"/>
+                        <path d="M30 50 L45 65 L70 35" stroke="#50c878" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="50" cy="50" r="35" stroke="#50c878" stroke-width="1" opacity="0.3"/>
+                        <circle cx="50" cy="50" r="25" stroke="#50c878" stroke-width="1" opacity="0.2"/>
+                    </svg>
+                </div>
+                <h1 class="logo-text">CYFINOID</h1>
+                <p class="logo-tagline">Unified Security Dashboard</p>
+            </div>
+            
+            <form id="auth-form" class="auth-form">
+                <div class="form-group">
+                    <label for="github-token">GitHub Personal Access Token</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="github-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" required>
+                        <button type="button" class="toggle-visibility" onclick="toggleTokenVisibility()">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <small class="form-hint">Requires: repo, read:org, security_events scopes</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="github-host">GitHub Host (optional)</label>
+                    <input type="url" id="github-host" placeholder="https://api.github.com" value="https://api.github.com">
+                    <small class="form-hint">Change for GitHub Enterprise</small>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    <span>Connect to GitHub</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>🔒 Your token is kept in memory only for this session.<br>
+                It is never stored and will be cleared when you close or refresh the page.</p>
+            </div>
+
+            <div class="platform-switcher">
+                <a href="gitlab.html" class="platform-link">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                        <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 01-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 014.82 2a.43.43 0 01.58 0 .42.42 0 01.11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0118.6 2a.43.43 0 01.58 0 .42.42 0 01.11.18l2.44 7.51L23 13.45a.84.84 0 01-.35.94z"/>
+                    </svg>
+                    Switch to GitLab Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div class="auth-decoration">
+            <div class="grid-pattern"></div>
+            <div class="floating-shapes">
+                <div class="shape shape-1"></div>
+                <div class="shape shape-2"></div>
+                <div class="shape shape-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-small">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="45" stroke="#50c878" stroke-width="3"/>
+                        <path d="M30 50 L45 65 L70 35" stroke="#50c878" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="logo-name">CYFINOID</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-view="grouped">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+                        <line x1="12" y1="11" x2="12" y2="17"/>
+                        <line x1="9" y1="14" x2="15" y2="14"/>
+                    </svg>
+                    <span>Grouped Issues</span>
+                </a>
+                <a href="#" class="nav-item" data-view="dependabot">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span>Dependabot</span>
+                </a>
+                <a href="#" class="nav-item" data-view="code-scanning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16,18 22,12 16,6"/>
+                        <polyline points="8,6 2,12 8,18"/>
+                    </svg>
+                    <span>Code Scanning</span>
+                </a>
+                <a href="#" class="nav-item" data-view="secrets">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0110 0v4"/>
+                    </svg>
+                    <span>Secret Scanning</span>
+                </a>
+                <a href="#" class="nav-item" data-view="issues">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span>Issues</span>
+                </a>
+                <a href="#" class="nav-item" data-view="pull-requests">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="18" r="3"/>
+                        <circle cx="6" cy="6" r="3"/>
+                        <path d="M6 21V9a9 9 0 009 9"/>
+                    </svg>
+                    <span>Pull Requests</span>
+                </a>
+                <a href="#" class="nav-item" data-view="pareto">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="20" x2="18" y2="10"/>
+                        <line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/>
+                        <path d="M2 20h20"/>
+                    </svg>
+                    <span>Pareto Analysis</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="refresh-data" class="btn-icon" title="Refresh Data">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="23,4 23,10 17,10"/>
+                        <polyline points="1,20 1,14 7,14"/>
+                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+                    </svg>
+                </button>
+                <button id="logout-btn" class="btn-icon" title="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16,17 21,12 16,7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h1 id="page-title">Security Overview</h1>
+                    <div class="org-selector">
+                        <label for="org-filter">Organization:</label>
+                        <select id="org-filter">
+                            <option value="all">All Organizations</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="rate-limit-indicator" id="rate-limit-indicator" title="GitHub API Rate Limit">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12,6 12,12 16,14"/>
+                        </svg>
+                        <span class="rate-limit-text">
+                            <span id="rate-limit-remaining">--</span>/<span id="rate-limit-total">--</span>
+                        </span>
+                        <div class="rate-limit-bar">
+                            <div class="rate-limit-fill" id="rate-limit-fill"></div>
+                        </div>
+                    </div>
+                    <div class="last-updated">
+                        <span>Last updated:</span>
+                        <span id="last-updated-time">--</span>
+                    </div>
+                    <div class="user-info">
+                        <img id="user-avatar" src="" alt="User Avatar" class="user-avatar">
+                        <span id="user-name">--</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview View -->
+            <section id="view-overview" class="view-section active">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-critical">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-critical">0</span>
+                            <span class="stat-label">Critical</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-high">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-high">0</span>
+                            <span class="stat-label">High</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-medium">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 16v-4"/>
+                                <path d="M12 8h.01"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-medium">0</span>
+                            <span class="stat-label">Medium</span>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-low">
+                        <div class="stat-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 12h8"/>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-low">0</span>
+                            <span class="stat-label">Low</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Alerts by Type</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-by-type"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Severity Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-severity"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card chart-wide">
+                        <h3 class="chart-title">Alerts by Organization</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-by-org"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts -->
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Recent Critical & High Alerts</h3>
+                        <span class="badge" id="critical-high-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="recent-alerts-table">
+                            <thead>
+                                <tr>
+                                    <th>Severity</th>
+                                    <th>Type</th>
+                                    <th>Repository</th>
+                                    <th>Alert</th>
+                                    <th>Package/Rule</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-alerts-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dependabot View -->
+            <section id="view-dependabot" class="view-section">
+                <div class="view-header">
+                    <h2>Dependabot Alerts</h2>
+                    <div class="view-actions">
+                        <select id="dependabot-severity-filter" class="filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <select id="dependabot-state-filter" class="filter-select">
+                            <option value="open">Open</option>
+                            <option value="fixed">Fixed</option>
+                            <option value="dismissed">Dismissed</option>
+                            <option value="all">All States</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Top Vulnerable Packages</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-packages"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Ecosystem Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-ecosystems"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Dependabot Alerts</h3>
+                        <span class="badge" id="dependabot-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="dependabot-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-dependabot"></th>
+                                    <th>Severity</th>
+                                    <th>Repository</th>
+                                    <th>Package</th>
+                                    <th>Vulnerability</th>
+                                    <th>State</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dependabot-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Code Scanning View -->
+            <section id="view-code-scanning" class="view-section">
+                <div class="view-header">
+                    <h2>Code Scanning Alerts</h2>
+                    <div class="view-actions">
+                        <select id="code-severity-filter" class="filter-select">
+                            <option value="all">All Severities</option>
+                            <option value="critical">Critical</option>
+                            <option value="high">High</option>
+                            <option value="medium">Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <select id="code-state-filter" class="filter-select">
+                            <option value="open">Open</option>
+                            <option value="fixed">Fixed</option>
+                            <option value="dismissed">Dismissed</option>
+                            <option value="all">All States</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Top Vulnerability Types</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-code-types"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Alerts by Tool</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-code-tools"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Code Scanning Alerts</h3>
+                        <span class="badge" id="code-scanning-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="code-scanning-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-code"></th>
+                                    <th>Severity</th>
+                                    <th>Repository</th>
+                                    <th>Rule</th>
+                                    <th>Description</th>
+                                    <th>Tool</th>
+                                    <th>State</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="code-scanning-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Secret Scanning View -->
+            <section id="view-secrets" class="view-section">
+                <div class="view-header">
+                    <h2>Secret Scanning Alerts</h2>
+                    <div class="view-actions">
+                        <select id="secret-state-filter" class="filter-select">
+                            <option value="open">Open</option>
+                            <option value="resolved">Resolved</option>
+                            <option value="all">All States</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3 class="chart-title">Secret Types</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-secret-types"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3 class="chart-title">Resolution Status</h3>
+                        <div class="chart-container">
+                            <canvas id="chart-secret-resolution"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Secret Scanning Alerts</h3>
+                        <span class="badge" id="secrets-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="secrets-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-secrets"></th>
+                                    <th>Secret Type</th>
+                                    <th>Repository</th>
+                                    <th>Secret</th>
+                                    <th>State</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="secrets-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grouped Security Issues View -->
+            <section id="view-grouped" class="view-section">
+                <div class="view-header">
+                    <h2>Grouped Security Issues</h2>
+                    <p class="view-description">Security issues grouped by vulnerability title - assign all affected repos at once</p>
+                </div>
+                
+                <!-- Bulk Assignment Bar -->
+                <div class="bulk-action-bar" id="grouped-bulk-bar">
+                    <div class="bulk-selected">
+                        <span id="grouped-selected-count">0</span> groups selected
+                        (<span id="grouped-repos-count">0</span> total repositories)
+                    </div>
+                    <div class="bulk-actions">
+                        <select id="grouped-assignee" class="filter-select">
+                            <option value="">Select assignee...</option>
+                        </select>
+                        <button class="btn-action" onclick="bulkAssignGrouped()">
+                            Assign Selected Groups
+                        </button>
+                        <button class="btn-action btn-warning" onclick="bulkDismissGrouped()">
+                            Dismiss Selected Groups
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grouped-filters">
+                    <select id="grouped-type-filter" class="filter-select">
+                        <option value="all">All Types</option>
+                        <option value="dependabot">Dependabot</option>
+                        <option value="code-scanning">Code Scanning</option>
+                        <option value="secret-scanning">Secret Scanning</option>
+                    </select>
+                    <select id="grouped-severity-filter" class="filter-select">
+                        <option value="all">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                
+                <div class="grouped-issues-container" id="grouped-issues-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Issues View -->
+            <section id="view-issues" class="view-section">
+                <div class="view-header">
+                    <h2>Issues</h2>
+                    <div class="view-actions">
+                        <select id="issues-state-filter" class="filter-select">
+                            <option value="open">Open</option>
+                            <option value="closed">Closed</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Bulk Assignment Bar -->
+                <div class="bulk-action-bar" id="issues-bulk-bar">
+                    <div class="bulk-selected">
+                        <span id="issues-selected-count">0</span> issues selected
+                    </div>
+                    <div class="bulk-actions">
+                        <select id="issues-assignee" class="filter-select">
+                            <option value="">Select assignee...</option>
+                        </select>
+                        <button class="btn-action" onclick="bulkAssignIssues()">
+                            Assign Selected
+                        </button>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Repository Issues</h3>
+                        <span class="badge" id="issues-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="issues-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-issues"></th>
+                                    <th>State</th>
+                                    <th>Repository</th>
+                                    <th>Title</th>
+                                    <th>Labels</th>
+                                    <th>Assignees</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issues-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pull Requests View -->
+            <section id="view-pull-requests" class="view-section">
+                <div class="view-header">
+                    <h2>Pull Requests</h2>
+                    <div class="view-actions">
+                        <select id="prs-state-filter" class="filter-select">
+                            <option value="open">Open</option>
+                            <option value="closed">Closed</option>
+                            <option value="all">All</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Bulk Assignment Bar -->
+                <div class="bulk-action-bar" id="prs-bulk-bar">
+                    <div class="bulk-selected">
+                        <span id="prs-selected-count">0</span> PRs selected
+                    </div>
+                    <div class="bulk-actions">
+                        <select id="prs-assignee" class="filter-select">
+                            <option value="">Select assignee...</option>
+                        </select>
+                        <button class="btn-action" onclick="bulkAssignPRs()">
+                            Assign Selected
+                        </button>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Pull Requests</h3>
+                        <span class="badge" id="prs-count">0</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="prs-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-prs"></th>
+                                    <th>State</th>
+                                    <th>Repository</th>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Reviewers</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prs-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pareto Analysis View -->
+            <section id="view-pareto" class="view-section">
+                <div class="view-header">
+                    <h2>80/20 Pareto Analysis</h2>
+                    <p class="view-description">Identify the 20% of sources causing 80% of security issues</p>
+                </div>
+                
+                <div class="pareto-cards">
+                    <div class="pareto-card">
+                        <h3>Top Repositories by Alerts</h3>
+                        <p class="pareto-insight" id="pareto-repos-insight">--</p>
+                        <div class="chart-container pareto-chart">
+                            <canvas id="chart-pareto-repos"></canvas>
+                        </div>
+                        <div class="pareto-list" id="pareto-repos-list">
+                        </div>
+                    </div>
+                    
+                    <div class="pareto-card">
+                        <h3>Top Vulnerable Packages</h3>
+                        <p class="pareto-insight" id="pareto-packages-insight">--</p>
+                        <div class="chart-container pareto-chart">
+                            <canvas id="chart-pareto-packages"></canvas>
+                        </div>
+                        <div class="pareto-list" id="pareto-packages-list">
+                        </div>
+                    </div>
+                    
+                    <div class="pareto-card">
+                        <h3>Most Common Vulnerability Types</h3>
+                        <p class="pareto-insight" id="pareto-vulns-insight">--</p>
+                        <div class="chart-container pareto-chart">
+                            <canvas id="chart-pareto-vulns"></canvas>
+                        </div>
+                        <div class="pareto-list" id="pareto-vulns-list">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bulk Actions View -->
+            <section id="view-actions" class="view-section">
+                <div class="view-header">
+                    <h2>Bulk Actions</h2>
+                    <p class="view-description">Perform organization-level security actions</p>
+                </div>
+                
+                <div class="actions-grid">
+                    <div class="action-card">
+                        <div class="action-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                                <circle cx="8.5" cy="7" r="4"/>
+                                <line x1="20" y1="8" x2="20" y2="14"/>
+                                <line x1="23" y1="11" x2="17" y2="11"/>
+                            </svg>
+                        </div>
+                        <h3>Assign Issues</h3>
+                        <p>Assign all selected issues to a team member</p>
+                        <div class="action-form">
+                            <select id="assign-to" class="filter-select">
+                                <option value="">Select assignee...</option>
+                            </select>
+                            <select id="assign-type" class="filter-select">
+                                <option value="all">All Alert Types</option>
+                                <option value="dependabot">Dependabot Only</option>
+                                <option value="code-scanning">Code Scanning Only</option>
+                                <option value="secret-scanning">Secret Scanning Only</option>
+                            </select>
+                            <select id="assign-severity" class="filter-select">
+                                <option value="all">All Severities</option>
+                                <option value="critical">Critical Only</option>
+                                <option value="high">High & Critical</option>
+                            </select>
+                            <button class="btn-action" onclick="performBulkAssign()">
+                                Assign Selected
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="action-card">
+                        <div class="action-icon warning">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="15" y1="9" x2="9" y2="15"/>
+                                <line x1="9" y1="9" x2="15" y2="15"/>
+                            </svg>
+                        </div>
+                        <h3>Dismiss Alerts</h3>
+                        <p>Dismiss a class of alerts with a reason</p>
+                        <div class="action-form">
+                            <select id="dismiss-type" class="filter-select">
+                                <option value="dependabot">Dependabot Alerts</option>
+                                <option value="code-scanning">Code Scanning Alerts</option>
+                                <option value="secret-scanning">Secret Scanning Alerts</option>
+                            </select>
+                            <select id="dismiss-reason" class="filter-select">
+                                <option value="not_used">Vulnerable code is not actually used</option>
+                                <option value="tolerable_risk">Risk is tolerable in this case</option>
+                                <option value="inaccurate">This alert is inaccurate</option>
+                                <option value="test">Used in tests</option>
+                            </select>
+                            <input type="text" id="dismiss-comment" placeholder="Additional comment..." class="filter-input">
+                            <button class="btn-action btn-warning" onclick="performBulkDismiss()">
+                                Dismiss Selected
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="action-card">
+                        <div class="action-icon success">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                                <polyline points="22,4 12,14.01 9,11.01"/>
+                            </svg>
+                        </div>
+                        <h3>Export Report</h3>
+                        <p>Export security data for reporting</p>
+                        <div class="action-form">
+                            <select id="export-format" class="filter-select">
+                                <option value="csv">CSV</option>
+                                <option value="json">JSON</option>
+                            </select>
+                            <select id="export-scope" class="filter-select">
+                                <option value="all">All Alerts</option>
+                                <option value="open">Open Only</option>
+                                <option value="critical-high">Critical & High</option>
+                            </select>
+                            <button class="btn-action btn-success" onclick="exportReport()">
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3>Action Log</h3>
+                    </div>
+                    <div class="action-log" id="action-log">
+                        <p class="log-empty">No actions performed yet</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Permission Error Modal -->
+    <div id="permission-modal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon warning">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <h2>Insufficient Token Permissions</h2>
+                <p class="modal-subtitle">Your GitHub token is missing required permissions to access security data.</p>
+            </div>
+            
+            <div class="modal-body">
+                <div class="permission-status" id="permission-status">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <div class="token-guide">
+                    <h3>How to Create a Token with Correct Permissions</h3>
+                    <ol class="guide-steps">
+                        <li>
+                            <span class="step-number">1</span>
+                            <div class="step-content">
+                                <strong>Go to GitHub Settings</strong>
+                                <p>Navigate to Settings → Developer settings → Personal access tokens → Tokens (classic)</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-number">2</span>
+                            <div class="step-content">
+                                <strong>Generate New Token</strong>
+                                <p>Click "Generate new token (classic)"</p>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-number">3</span>
+                            <div class="step-content">
+                                <strong>Select Required Scopes</strong>
+                                <div class="required-scopes">
+                                    <div class="scope-item required">
+                                        <span class="scope-checkbox">☑</span>
+                                        <div class="scope-info">
+                                            <code>repo</code>
+                                            <span class="scope-desc">Full control of private repositories</span>
+                                        </div>
+                                        <span class="scope-badge required">Required</span>
+                                    </div>
+                                    <div class="scope-item required">
+                                        <span class="scope-checkbox">☑</span>
+                                        <div class="scope-info">
+                                            <code>read:org</code>
+                                            <span class="scope-desc">Read organization membership</span>
+                                        </div>
+                                        <span class="scope-badge required">Required</span>
+                                    </div>
+                                    <div class="scope-item optional">
+                                        <span class="scope-checkbox">☑</span>
+                                        <div class="scope-info">
+                                            <code>security_events</code>
+                                            <span class="scope-desc">Read and write security events</span>
+                                        </div>
+                                        <span class="scope-badge optional">Recommended</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <span class="step-number">4</span>
+                            <div class="step-content">
+                                <strong>Generate & Copy Token</strong>
+                                <p>Click "Generate token" and copy the token immediately (you won't see it again)</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <a href="#" id="create-token-link" target="_blank" class="btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/>
+                        <polyline points="15,3 21,3 21,9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                    <span>Create New Token on GitHub</span>
+                </a>
+                <button id="retry-auth-btn" class="btn-secondary">
+                    <span>I Have a New Token</span>
+                </button>
+                <button id="proceed-anyway-btn" class="btn-tertiary hidden">
+                    <span>Proceed with Limited Access</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/github-api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
+

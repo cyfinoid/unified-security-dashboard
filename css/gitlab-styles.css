@@ -1,0 +1,566 @@
+/* ==========================================
+   CYFINOID - GitLab Theme Overrides
+   Orange/Red color scheme for GitLab
+   ========================================== */
+
+/* GitLab Brand Colors */
+.gitlab-theme {
+    --gitlab-orange: #fc6d26;
+    --gitlab-tanuki: #e24329;
+    --gitlab-yellow: #fca326;
+    --gitlab-purple: #6b4fbb;
+    --gitlab-blue: #1f75cb;
+    --gitlab-green: #108548;
+    --gitlab-red: #dd2b0e;
+}
+
+/* Override primary accent color for GitLab */
+.gitlab-theme .auth-container {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1410 100%);
+}
+
+.gitlab-theme .logo-text.gitlab-text {
+    color: var(--gitlab-orange);
+    text-shadow: 0 0 30px rgba(252, 109, 38, 0.3);
+}
+
+.gitlab-theme .logo-tagline {
+    color: var(--gitlab-yellow);
+}
+
+/* Auth Form */
+.gitlab-theme .form-group label {
+    color: var(--gitlab-orange);
+}
+
+.gitlab-theme .form-group input:focus {
+    border-color: var(--gitlab-orange);
+    box-shadow: 0 0 20px rgba(252, 109, 38, 0.2);
+}
+
+.gitlab-theme .btn-primary.gitlab-btn {
+    background: linear-gradient(135deg, var(--gitlab-orange) 0%, var(--gitlab-yellow) 100%);
+}
+
+.gitlab-theme .btn-primary.gitlab-btn:hover {
+    box-shadow: var(--shadow-lg), 0 0 30px rgba(252, 109, 38, 0.4);
+}
+
+/* Auth Decoration */
+.gitlab-theme .auth-decoration.gitlab-decoration {
+    background: linear-gradient(135deg, #1a1410 0%, var(--bg-secondary) 100%);
+}
+
+.gitlab-theme .gitlab-decoration .grid-pattern {
+    background-image: 
+        linear-gradient(rgba(252, 109, 38, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(252, 109, 38, 0.03) 1px, transparent 1px);
+}
+
+.gitlab-theme .shape-1.gitlab-shape {
+    background: radial-gradient(circle, var(--gitlab-orange), transparent 70%);
+}
+
+.gitlab-theme .shape-2.gitlab-shape {
+    background: radial-gradient(circle, var(--gitlab-tanuki), transparent 70%);
+}
+
+.gitlab-theme .shape-3.gitlab-shape {
+    background: radial-gradient(circle, var(--gitlab-yellow), transparent 70%);
+}
+
+/* Platform Switcher */
+.platform-switcher {
+    margin-top: var(--space-xl);
+    text-align: center;
+}
+
+.platform-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: var(--font-caption);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+.platform-link:hover {
+    color: var(--bg-light);
+    border-color: var(--text-secondary);
+    background: var(--bg-card);
+}
+
+.platform-link svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Sidebar */
+.gitlab-theme .sidebar.gitlab-sidebar {
+    border-right-color: rgba(252, 109, 38, 0.1);
+}
+
+.gitlab-theme .logo-name.gitlab-name {
+    color: var(--gitlab-orange);
+}
+
+.gitlab-theme .nav-item:hover {
+    color: var(--gitlab-orange);
+}
+
+.gitlab-theme .nav-item.active {
+    background: rgba(252, 109, 38, 0.1);
+    color: var(--gitlab-orange);
+    border-left-color: var(--gitlab-orange);
+}
+
+.gitlab-theme .btn-icon:hover {
+    color: var(--gitlab-orange);
+    border-color: var(--gitlab-orange);
+}
+
+/* Header */
+.gitlab-theme .content-header.gitlab-header {
+    border-bottom-color: rgba(252, 109, 38, 0.1);
+}
+
+.gitlab-theme .user-avatar {
+    border-color: var(--gitlab-orange);
+}
+
+/* Loading Spinner */
+.gitlab-theme .spinner-ring.gitlab-spinner {
+    border-top-color: var(--gitlab-orange);
+}
+
+.gitlab-theme .loading-text {
+    color: var(--gitlab-orange);
+}
+
+/* Badges */
+.gitlab-theme .badge {
+    background: rgba(252, 109, 38, 0.15);
+    color: var(--gitlab-orange);
+}
+
+/* GitLab-specific Stats Row */
+.gitlab-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.gitlab-stat-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-normal);
+}
+
+.gitlab-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-highlight);
+}
+
+.gitlab-stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gitlab-stat-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gitlab-stat-icon.projects {
+    background: rgba(252, 109, 38, 0.15);
+    color: var(--gitlab-orange);
+}
+
+.gitlab-stat-icon.pipelines {
+    background: rgba(31, 117, 203, 0.15);
+    color: var(--gitlab-blue);
+}
+
+.gitlab-stat-icon.merge-requests {
+    background: rgba(107, 79, 187, 0.15);
+    color: var(--gitlab-purple);
+}
+
+.gitlab-stat-icon.issues {
+    background: rgba(16, 133, 72, 0.15);
+    color: var(--gitlab-green);
+}
+
+.gitlab-stat-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.gitlab-stat-value {
+    font-size: var(--font-subheading);
+    font-weight: 700;
+    color: var(--bg-light);
+    line-height: 1;
+}
+
+.gitlab-stat-label {
+    font-size: var(--font-caption);
+    color: var(--text-secondary);
+    margin-top: var(--space-xs);
+}
+
+/* Info Banner */
+.info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-lg);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-lg);
+    font-size: var(--font-caption);
+    color: var(--text-secondary);
+}
+
+.info-banner svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--gitlab-blue);
+}
+
+.info-banner.gitlab-info {
+    border-left: 3px solid var(--gitlab-orange);
+}
+
+/* Pipeline Status Badges */
+.pipeline-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.pipeline-status.running {
+    background: rgba(31, 117, 203, 0.15);
+    color: var(--gitlab-blue);
+}
+
+.pipeline-status.success {
+    background: rgba(16, 133, 72, 0.15);
+    color: var(--gitlab-green);
+}
+
+.pipeline-status.failed {
+    background: rgba(221, 43, 14, 0.15);
+    color: var(--gitlab-red);
+}
+
+.pipeline-status.canceled {
+    background: rgba(138, 143, 152, 0.15);
+    color: var(--text-secondary);
+}
+
+.pipeline-status.pending {
+    background: rgba(252, 163, 38, 0.15);
+    color: var(--gitlab-yellow);
+}
+
+.pipeline-status.created {
+    background: rgba(107, 79, 187, 0.15);
+    color: var(--gitlab-purple);
+}
+
+/* Pipeline status dot */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.status-dot.running {
+    background: var(--gitlab-blue);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+.status-dot.success {
+    background: var(--gitlab-green);
+}
+
+.status-dot.failed {
+    background: var(--gitlab-red);
+}
+
+.status-dot.canceled {
+    background: var(--text-secondary);
+}
+
+.status-dot.pending {
+    background: var(--gitlab-yellow);
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+}
+
+/* MR State */
+.mr-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.mr-state.opened {
+    background: rgba(16, 133, 72, 0.15);
+    color: var(--gitlab-green);
+}
+
+.mr-state.merged {
+    background: rgba(107, 79, 187, 0.15);
+    color: var(--gitlab-purple);
+}
+
+.mr-state.closed {
+    background: rgba(221, 43, 14, 0.15);
+    color: var(--gitlab-red);
+}
+
+/* Issue State for GitLab */
+.gitlab-theme .pr-state.open,
+.gitlab-theme .pr-state.opened {
+    background: rgba(16, 133, 72, 0.15);
+    color: var(--gitlab-green);
+}
+
+.gitlab-theme .pr-state.closed {
+    background: rgba(31, 117, 203, 0.15);
+    color: var(--gitlab-blue);
+}
+
+/* Export Bar */
+.export-bar {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 240px;
+    padding: var(--space-md) var(--space-xl);
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-md);
+    z-index: 40;
+}
+
+.export-actions {
+    display: flex;
+    gap: var(--space-md);
+}
+
+.btn-export {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-family: var(--font-family);
+    font-size: var(--font-caption);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-export:hover {
+    background: var(--bg-card-hover);
+    color: var(--gitlab-orange);
+    border-color: var(--gitlab-orange);
+}
+
+.btn-export svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Add padding to main content to account for export bar */
+.gitlab-theme .main-content {
+    padding-bottom: 80px;
+}
+
+/* Security scan type badges */
+.scan-type-badge {
+    display: inline-flex;
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-sm);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.scan-type-badge.sast {
+    background: rgba(107, 79, 187, 0.2);
+    color: var(--gitlab-purple);
+}
+
+.scan-type-badge.dast {
+    background: rgba(31, 117, 203, 0.2);
+    color: var(--gitlab-blue);
+}
+
+.scan-type-badge.dependency {
+    background: rgba(252, 109, 38, 0.2);
+    color: var(--gitlab-orange);
+}
+
+.scan-type-badge.container {
+    background: rgba(16, 133, 72, 0.2);
+    color: var(--gitlab-green);
+}
+
+.scan-type-badge.secret {
+    background: rgba(221, 43, 14, 0.2);
+    color: var(--gitlab-red);
+}
+
+/* Charts theme override */
+.gitlab-theme .pareto-insight {
+    color: var(--gitlab-orange);
+    background: rgba(252, 109, 38, 0.1);
+    border-left-color: var(--gitlab-orange);
+}
+
+/* Toast override */
+.gitlab-theme .toast.success {
+    border-left-color: var(--gitlab-green);
+}
+
+.gitlab-theme .toast.error {
+    border-left-color: var(--gitlab-red);
+}
+
+.gitlab-theme .toast.warning {
+    border-left-color: var(--gitlab-yellow);
+}
+
+/* Rate limit colors */
+.gitlab-theme .rate-limit-fill {
+    background: var(--gitlab-orange);
+}
+
+.gitlab-theme .rate-limit-indicator.warning .rate-limit-fill {
+    background: var(--gitlab-yellow);
+}
+
+.gitlab-theme .rate-limit-indicator.critical .rate-limit-fill {
+    background: var(--gitlab-red);
+}
+
+/* Modal */
+.gitlab-theme .btn-primary.gitlab-btn {
+    background: linear-gradient(135deg, var(--gitlab-orange) 0%, var(--gitlab-yellow) 100%);
+}
+
+.gitlab-theme .btn-secondary:hover {
+    background: rgba(252, 109, 38, 0.1);
+}
+
+.gitlab-theme .scope-info code {
+    color: var(--gitlab-orange);
+    background: rgba(252, 109, 38, 0.1);
+}
+
+/* Security job indicators */
+.security-jobs-list {
+    display: flex;
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+}
+
+.security-job-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.security-job-badge.passed {
+    background: rgba(16, 133, 72, 0.15);
+    color: var(--gitlab-green);
+}
+
+.security-job-badge.failed {
+    background: rgba(221, 43, 14, 0.15);
+    color: var(--gitlab-red);
+}
+
+.security-job-badge.running {
+    background: rgba(31, 117, 203, 0.15);
+    color: var(--gitlab-blue);
+}
+
+/* Responsive adjustments */
+@media (max-width: 1400px) {
+    .gitlab-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .export-bar {
+        left: 70px;
+    }
+    
+    .gitlab-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .gitlab-stats-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .export-bar {
+        left: 0;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .export-actions {
+        flex-direction: column;
+    }
+}
+

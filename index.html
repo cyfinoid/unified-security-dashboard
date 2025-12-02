@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyfinoid | Unified Security Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sen:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-card: #1a1a1a;
+            --text-primary: #50c878;
+            --text-secondary: #8a8f98;
+            --text-light: #fafafa;
+            --border-color: #2a2a2a;
+            --github-color: #50c878;
+            --gitlab-color: #fc6d26;
+            --font-family: 'Sen', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .grid-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(80, 200, 120, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(80, 200, 120, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        .floating-orb {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            filter: blur(60px);
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--github-color);
+            top: -200px;
+            left: -100px;
+            animation: float1 20s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--gitlab-color);
+            bottom: -100px;
+            right: -100px;
+            animation: float2 25s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: #466fe0;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: float3 15s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(50px, 50px) scale(1.1); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, -30px) scale(0.9); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        /* Main Content */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .logo-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo-text {
+            font-size: 48px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: 6px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(80, 200, 120, 0.3);
+        }
+
+        .tagline {
+            font-size: 20px;
+            color: var(--text-secondary);
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .experimental-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(253, 203, 82, 0.15);
+            border: 1px solid rgba(253, 203, 82, 0.3);
+            border-radius: 20px;
+            color: #fdcb52;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .experimental-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Platform Cards */
+        .platforms {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 900px;
+            width: 100%;
+            margin-bottom: 60px;
+        }
+
+        .platform-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .platform-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .platform-card.github::before {
+            background: linear-gradient(90deg, var(--github-color), #7fd1b9);
+        }
+
+        .platform-card.gitlab::before {
+            background: linear-gradient(90deg, var(--gitlab-color), #fca326);
+        }
+
+        .platform-card:hover {
+            transform: translateY(-5px);
+            border-color: transparent;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .platform-card:hover::before {
+            opacity: 1;
+        }
+
+        .platform-card.github:hover {
+            box-shadow: 0 20px 40px rgba(80, 200, 120, 0.2);
+        }
+
+        .platform-card.gitlab:hover {
+            box-shadow: 0 20px 40px rgba(252, 109, 38, 0.2);
+        }
+
+        .platform-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .platform-card:hover .platform-icon {
+            transform: scale(1.1);
+        }
+
+        .platform-card.github .platform-icon {
+            background: rgba(80, 200, 120, 0.1);
+            color: var(--github-color);
+        }
+
+        .platform-card.gitlab .platform-icon {
+            background: rgba(252, 109, 38, 0.1);
+            color: var(--gitlab-color);
+        }
+
+        .platform-icon svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        .platform-name {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        .platform-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .platform-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .feature-tag {
+            font-size: 11px;
+            padding: 4px 10px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            color: var(--text-secondary);
+        }
+
+        .platform-card.github .feature-tag {
+            border: 1px solid rgba(80, 200, 120, 0.2);
+        }
+
+        .platform-card.gitlab .feature-tag {
+            border: 1px solid rgba(252, 109, 38, 0.2);
+        }
+
+        /* Description Section */
+        .description {
+            max-width: 700px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .description h2 {
+            font-size: 24px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        .description p {
+            font-size: 16px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* Footer */
+        .footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 30px 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .footer-brand {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .footer-brand a {
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .footer-brand a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .platforms {
+                grid-template-columns: 1fr;
+            }
+
+            .logo-text {
+                font-size: 36px;
+                letter-spacing: 4px;
+            }
+
+            .tagline {
+                font-size: 16px;
+            }
+
+            .platform-card {
+                padding: 30px;
+            }
+
+            .platform-name {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation">
+        <div class="grid-pattern"></div>
+        <div class="floating-orb orb-1"></div>
+        <div class="floating-orb orb-2"></div>
+        <div class="floating-orb orb-3"></div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-icon">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" stroke="#50c878" stroke-width="3"/>
+                    <path d="M30 50 L45 65 L70 35" stroke="#50c878" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="50" cy="50" r="35" stroke="#50c878" stroke-width="1" opacity="0.3"/>
+                    <circle cx="50" cy="50" r="25" stroke="#50c878" stroke-width="1" opacity="0.2"/>
+                </svg>
+            </div>
+            <h1 class="logo-text">CYFINOID</h1>
+            <p class="tagline">Unified Security Dashboard</p>
+            <span class="experimental-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                Highly Experimental
+            </span>
+        </header>
+
+        <!-- Platform Selection -->
+        <div class="platforms">
+            <!-- GitHub Card -->
+            <a href="github.html" class="platform-card github">
+                <div class="platform-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                </div>
+                <h2 class="platform-name">GitHub</h2>
+                <p class="platform-desc">
+                    Security dashboard for GitHub repositories. View Dependabot alerts, code scanning results, and secret scanning findings.
+                </p>
+                <div class="platform-features">
+                    <span class="feature-tag">Dependabot</span>
+                    <span class="feature-tag">Code Scanning</span>
+                    <span class="feature-tag">Secret Scanning</span>
+                    <span class="feature-tag">Grouped Issues</span>
+                    <span class="feature-tag">Pareto Analysis</span>
+                </div>
+            </a>
+
+            <!-- GitLab Card -->
+            <a href="gitlab.html" class="platform-card gitlab">
+                <div class="platform-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 01-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 014.82 2a.43.43 0 01.58 0 .42.42 0 01.11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0118.6 2a.43.43 0 01.58 0 .42.42 0 01.11.18l2.44 7.51L23 13.45a.84.84 0 01-.35.94z"/>
+                    </svg>
+                </div>
+                <h2 class="platform-name">GitLab</h2>
+                <p class="platform-desc">
+                    Security dashboard for GitLab projects. View vulnerability reports, SAST findings, and pipeline security status.
+                </p>
+                <div class="platform-features">
+                    <span class="feature-tag">Vulnerabilities</span>
+                    <span class="feature-tag">SAST</span>
+                    <span class="feature-tag">Secret Detection</span>
+                    <span class="feature-tag">Pipelines</span>
+                    <span class="feature-tag">Pareto Analysis</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Description -->
+        <div class="description">
+            <h2>Unified Security Visibility</h2>
+            <p>
+                Get a comprehensive view of your security posture across GitHub and GitLab. 
+                Aggregate security alerts, analyze vulnerability trends, and export reports - 
+                all from a single, privacy-focused dashboard that runs entirely in your browser.
+            </p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-brand">
+            Built by <a href="https://cyfinoid.com" target="_blank">Cyfinoid Research</a> | 
+            Version 0.0.1
+        </p>
+        <div class="footer-links">
+            <a href="https://github.com/cyfinoid" target="_blank" class="footer-link">GitHub</a>
+            <a href="https://cyfinoid.com/blog/" target="_blank" class="footer-link">Blog</a>
+            <a href="https://cyfinoid.com/trainings/" target="_blank" class="footer-link">Trainings</a>
+            <a href="https://discord.gg/7trkcUFrgR" target="_blank" class="footer-link">Discord</a>
+        </div>
+    </footer>
+</body>
+</html>
+
